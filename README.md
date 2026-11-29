@@ -13,3 +13,6 @@ FastAPI backend for the LungCare AI app: `/chat` (Groq LLM + optional FAISS RAG 
 
 Run locally: `pip install -r requirements.txt && uvicorn app:app --port 8000`. Tests: `pip install pytest && pytest -q`.
 Deploy on Hugging Face Spaces (Docker): `python tools/deploy_space.py <user/space>` with `HF_TOKEN` set.
+
+## Dependencies
+`requirements.txt` is the slim set (chat and X-ray proxy only, fits serverless hosts). `requirements-rag.txt` adds FAISS and fastembed for report search; the Dockerfile uses it.
