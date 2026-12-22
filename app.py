@@ -230,7 +230,8 @@ def root():
 
 
 @app.get("/health")
-def health():
+def health(request: Request):
+    guard(request)
     return {
         "status": "ok",
         "llm_configured": llm_client is not None,
@@ -280,6 +281,7 @@ def predict_xray(request: Request, file: UploadFile = File(...)):
         r = httpx.post(
             f"{PREDICT_URL}/predict",
             files={"file": (file.filename or "xray.png", data, file.content_type or "image/png")},
+            headers=({"X-API-Key": APP_API_KEY} if APP_API_KEY else {}),
             timeout=120,
         )
     except Exception as e:
