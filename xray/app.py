@@ -8,7 +8,7 @@ import numpy as np
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras.applications.resnet50 import preprocess_input
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 
@@ -24,6 +24,13 @@ app.add_middleware(
 )
 
 GRADCAM_TARGET_LAYER = os.getenv("GRADCAM_TARGET_LAYER", "conv4_block6_out")
+APP_API_KEY = os.getenv("APP_API_KEY", "")
+
+
+def guard(request: Request):
+    """If APP_API_KEY is set, every request must carry header X-API-Key."""
+    if APP_API_KEY and request.headers.get("x-api-key") != APP_API_KEY:
+        raise HTTPException(status_code=401, detail="Missing or invalid API key.")
 
 MODEL_CANDIDATES = [
     os.getenv("MODEL_PATH", ""),
@@ -177,7 +184,8 @@ def root():
 
 
 @app.get("/health")
-def health():
+def health(request: Request):
+    guard(request)
     return {
         "status": "ok",
         "gradcam_ready": base_grad_model is not None,
@@ -187,7 +195,8 @@ def health():
 
 
 @app.post("/predict")
-def predict_xray(file: UploadFile = File(...)):
+def predict_xray(request: Request, file: UploadFile = File(...)):
+    guard(request)
     if base_grad_model is None:
         raise HTTPException(status_code=503, detail=f"X-ray model not loaded: {xray_model_error}")
     try:
