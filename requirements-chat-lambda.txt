@@ -1,0 +1,11 @@
+fastapi==0.162.5
+pydantic==2.14.4
+python-multipart==0.0.32
+httpx==0.29.0
+openai==3.60.0
+numpy==2.2.6
+faiss-cpu==1.16.0
+fastembed==0.9.1
+langchain-core==1.7.7
+langchain-community==0.4.2
+mangum==0.19.0

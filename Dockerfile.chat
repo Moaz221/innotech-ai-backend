@@ -1,0 +1,16 @@
+# InnoTech chat backend on Lambda (Groq + optional FAISS RAG, /predict proxy)
+FROM public.ecr.aws/lambda/python:3.11
+
+ENV FAISS_INDEX_DIR=/var/task/faiss_index \
+    FASTEMBED_CACHE_PATH=/var/task/.fastembed
+
+COPY requirements-chat-lambda.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+# Pre-download the embedding model into the image (no cold-start download).
+RUN python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='sentence-transformers/all-MiniLM-L6-v2')"
+
+COPY app.py lambda_handler_chat.py ${LAMBDA_TASK_ROOT}/
+COPY faiss_index ${LAMBDA_TASK_ROOT}/faiss_index
+
+CMD ["lambda_handler_chat.handler"]
