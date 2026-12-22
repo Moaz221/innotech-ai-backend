@@ -1,5 +1,5 @@
 # InnoTech chat backend on Lambda (Groq + optional FAISS RAG, /predict proxy)
-FROM public.ecr.aws/lambda/python:3.11
+FROM public.ecr.aws/lambda/python:3.12
 
 ENV FAISS_INDEX_DIR=/var/task/faiss_index \
     FASTEMBED_CACHE_PATH=/var/task/.fastembed

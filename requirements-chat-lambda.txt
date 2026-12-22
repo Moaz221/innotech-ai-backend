@@ -8,4 +8,4 @@ faiss-cpu==1.16.0
 fastembed==0.9.1
 langchain-core==1.7.7
 langchain-community==0.4.2
-mangum==0.19.0
+mangum
